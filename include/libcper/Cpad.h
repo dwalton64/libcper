@@ -142,15 +142,22 @@ typedef struct {
 
 // CPAD Section Action ID definitions
 // Standard Action IDs (0x0000 - 0x7FFF) as defined in the RAS API
-// specification.  Action IDs 0x0007 - 0x7FFF are reserved.
-#define CPAD_ACTION_DO_NOTHING		 0x0000 // Can be used to test CPAD routing
-#define CPAD_ACTION_RESET_NO_POWER_CYCLE 0x0001
-#define CPAD_ACTION_POWER_CYCLE		 0x0002
-#define CPAD_ACTION_RESEAT_PART		 0x0003
-#define CPAD_ACTION_SHUFFLE_PART                                               \
-	0x0004 // May be only used for diagnostic testing
-#define CPAD_ACTION_REPLACE_PART 0x0005
-#define CPAD_ACTION_INJECT_ERROR 0x0006
+// specification.  Action IDs 0x000D - 0x7FFF are reserved.
+// Can be used to test CPAD routing
+#define CPAD_ACTION_DO_NOTHING       	           0x0000
+#define CPAD_ACTION_RESET_NO_POWER_CYCLE           0x0001
+#define CPAD_ACTION_POWER_CYCLE	                   0x0002
+#define CPAD_ACTION_RESEAT_PART	                   0x0003
+// CPAD_ACTION_SHUFFLE_PART may only be used for diagnostic testing.
+#define CPAD_ACTION_SHUFFLE_PART                   0x0004
+#define CPAD_ACTION_REPLACE_PART                   0x0005
+#define CPAD_ACTION_INJECT_ERROR                   0x0006
+#define CPAD_ACTION_RETRAIN_MEMORY_NEXT_BOOT       0x0007
+#define CPAD_ACTION_BOOT_TIME_PPR                  0x0008
+#define CPAD_ACTION_RUN_TIME_PPR                   0x0009
+#define CPAD_ACTION_MAP_OUT_PAGE                   0x000A
+#define CPAD_ACTION_MAP_IN_PAGE                    0x000B
+#define CPAD_ACTION_SPECIFIC_MEMORY_TEST_NEXT_BOOT 0x000C
 
 // Proprietary Action IDs start here
 // These IDs are not defined by OCP RAS API working group and are not

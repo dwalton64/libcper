@@ -450,8 +450,9 @@ static void CpadActionIdStringTests(void)
 	assert(strcmp(action_to_string(FIRST_PROPRIETARY_ACTION_ID),
 		      "Proprietary Action") == 0);
 	assert(strcmp(action_to_string(0xFFFF), "Proprietary Action") == 0);
-	//Reserved/undefined standard action id (0x0007 - 0x7FFF).
-	assert(strcmp(action_to_string(0x0007), "Unknown") == 0);
+	//Reserved/undefined standard action id (0x000D - 0x7FFF).
+	assert(strcmp(action_to_string(0x000D), "Unknown") == 0);
+	assert(strcmp(action_to_string(0x7FFF), "Unknown") == 0);
 }
 
 /*
@@ -719,6 +720,94 @@ static void CreatePlatformActionCperTests(void)
 	free(cpad_buf);
 }
 
+static void CpadNewActionIdTests(void)
+{
+	const struct {
+		UINT16 id;
+		const char *code;
+		const char *name;
+	} actions[] = {
+		{ CPAD_ACTION_RETRAIN_MEMORY_NEXT_BOOT, "0x0007",
+		  "Retrain Memory Next Boot" },
+		{ CPAD_ACTION_BOOT_TIME_PPR, "0x0008", "Boot Time PPR" },
+		{ CPAD_ACTION_RUN_TIME_PPR, "0x0009", "Run Time PPR" },
+		{ CPAD_ACTION_MAP_OUT_PAGE, "0x000A", "Map Out Page" },
+		{ CPAD_ACTION_MAP_IN_PAGE, "0x000B", "Map In Page" },
+		{ CPAD_ACTION_SPECIFIC_MEMORY_TEST_NEXT_BOOT, "0x000C",
+		  "Specific Memory Test Next Boot" },
+	};
+	const char *types[] = { "os-generic", "unknown" };
+
+	for (size_t i = 0; i < sizeof(actions) / sizeof(actions[0]); i++) {
+		assert(actions[i].id == strtoul(actions[i].code, NULL, 16));
+		assert(strcmp(action_to_string(actions[i].id),
+			      actions[i].name) == 0);
+
+		for (size_t j = 0; j < sizeof(types) / sizeof(types[0]); j++) {
+			cpad_log_section_dual_ir_test(types[j], actions[i].id);
+			cpad_log_section_dual_binary_test(types[j],
+							  actions[i].id);
+		}
+
+		UINT16 action_id = actions[i].id;
+		char *buf = NULL;
+		size_t size = 0;
+		FILE *record = generate_cpad_record_memstream(
+			&types[0], &action_id, 1, &buf, &size, 0);
+		assert(record != NULL);
+		json_object *ir = cpad_to_ir(record);
+		assert(ir != NULL);
+		fclose(record);
+
+		json_object *descriptor = json_object_array_get_idx(
+			json_object_object_get(ir, "sectionDescriptors"), 0);
+		json_object *action =
+			json_object_object_get(descriptor, "actionID");
+		assert(strcmp(json_object_get_string(
+				      json_object_object_get(action, "code")),
+			      actions[i].code) == 0);
+		assert(strcmp(json_object_get_string(
+				      json_object_object_get(action, "name")),
+			      actions[i].name) == 0);
+		json_object_put(ir);
+
+		char *out = NULL;
+		size_t out_size = 0;
+		FILE *mem = open_memstream(&out, &out_size);
+		assert(mem != NULL);
+		assert(cpad_print_record("test.cpad",
+					 (const unsigned char *)buf, size,
+					 mem) == 0);
+		assert(fclose(mem) == 0);
+		char expected[80];
+		assert(snprintf(expected, sizeof(expected), "%s (%s)",
+				actions[i].code,
+				actions[i].name) < (int)sizeof(expected));
+		assert(strstr(out, expected) != NULL);
+		free(out);
+
+		PLATFORM_ACTION_EVENT_REQUEST request = {
+			0, EFI_PLATFORM_ACTION_RETURN_CODE_SUCCESS,
+			EFI_PLATFORM_ACTION_REASON_CODE_NONE
+		};
+		char *cper_buf = NULL;
+		size_t cper_size = 0;
+		mem = open_memstream(&cper_buf, &cper_size);
+		assert(mem != NULL);
+		assert(cpad_to_platform_action_event_cper(
+			       (const unsigned char *)buf, size, &request, 1,
+			       mem) == 0);
+		assert(fclose(mem) == 0);
+		ir = cper_buf_to_ir((const unsigned char *)cper_buf, cper_size);
+		assert(ir != NULL);
+		assert(strcmp(pae_section_string(ir, 0, "cpadActionId"),
+			      actions[i].code) == 0);
+		json_object_put(ir);
+		free(cper_buf);
+		free(buf);
+	}
+}
+
 int main(void)
 {
 	if (GEN_CPAD_EXAMPLES) {
@@ -735,6 +824,7 @@ int main(void)
 	MultiSectionCpadTests();
 	CpadHeaderValidationTests();
 	CpadActionIdStringTests();
+	CpadNewActionIdTests();
 	PlatformActionCodeTests();
 	CreatePlatformActionCperTests();
 	CpadPrintRecordTests();

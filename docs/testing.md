@@ -23,6 +23,12 @@ validates the IR against the schemas under `specification/`, and asserts that
 the binary -> IR -> binary round trip is byte-identical. The CPAD and CPER
 suites also compare against committed golden examples in `examples/`.
 
+The CPAD suite explicitly covers the memory action IDs `0x0007`-`0x000C`:
+numeric values and names, file/buffer decoding and schema validation, full-record
+and single-section binary round trips, human-readable printing, and preservation
+in Platform Action Event CPERs. It also checks reserved and proprietary ID
+boundaries.
+
 `test-python` is only registered when the project is configured with
 `-Dpython=enabled`:
 

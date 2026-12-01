@@ -94,13 +94,21 @@ void ir_generic_error_status_to_cper(
 // CPAD Actions
 //The available CPAD action names, indexed by Action ID.
 const char *CPAD_ACTION_NAMES[] = {
-    [CPAD_ACTION_DO_NOTHING] 			= "Do Nothing",  // Can be used for testing CPAD routing
-    [CPAD_ACTION_RESET_NO_POWER_CYCLE]  = "Reset",
-    [CPAD_ACTION_POWER_CYCLE]   		= "Power Cycle",
-    [CPAD_ACTION_RESEAT_PART]   		= "Reseat Part",
-    [CPAD_ACTION_SHUFFLE_PART]  		= "Shuffle Part",
-    [CPAD_ACTION_REPLACE_PART]  		= "Replace Part",
-    [CPAD_ACTION_INJECT_ERROR]  		= "Inject Error"
+	[CPAD_ACTION_DO_NOTHING] =
+		"Do Nothing", // Can be used for testing CPAD routing
+	[CPAD_ACTION_RESET_NO_POWER_CYCLE] = "Reset",
+	[CPAD_ACTION_POWER_CYCLE] = "Power Cycle",
+	[CPAD_ACTION_RESEAT_PART] = "Reseat Part",
+	[CPAD_ACTION_SHUFFLE_PART] = "Shuffle Part",
+	[CPAD_ACTION_REPLACE_PART] = "Replace Part",
+	[CPAD_ACTION_INJECT_ERROR] = "Inject Error",
+	[CPAD_ACTION_RETRAIN_MEMORY_NEXT_BOOT] = "Retrain Memory Next Boot",
+	[CPAD_ACTION_BOOT_TIME_PPR] = "Boot Time PPR",
+	[CPAD_ACTION_RUN_TIME_PPR] = "Run Time PPR",
+	[CPAD_ACTION_MAP_OUT_PAGE] = "Map Out Page",
+	[CPAD_ACTION_MAP_IN_PAGE] = "Map In Page",
+	[CPAD_ACTION_SPECIFIC_MEMORY_TEST_NEXT_BOOT] =
+		"Specific Memory Test Next Boot"
 };
 
 //Returns the appropriate string for the given CPAD Action ID.
